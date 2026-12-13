@@ -50,3 +50,8 @@ send_screenshots.bat
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# launcher: versions, pointer and logs are local runtime state
+/versions/
+/current/
+/logs/
