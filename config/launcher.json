@@ -1,0 +1,11 @@
+{
+  "auto_check_on_start": true,
+  "branch": "main",
+  "check_updates": true,
+  "max_versions_to_keep": 5,
+  "pinned_version": null,
+  "repo": "kotiruss/task-manager",
+  "request_timeout": 30,
+  "run": "python task_manager.py",
+  "title": "Task Manager"
+}
