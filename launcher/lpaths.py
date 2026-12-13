@@ -20,9 +20,15 @@ import os
 import tempfile
 from pathlib import Path
 
-# top level names inside a version archive that must never be written by an update:
-# they belong to the launcher itself or to the checkout that owns it
-PROTECTED_TOP = ('launcher', 'config', 'current', 'versions', 'logs', '.git')
+# Top level names inside a version archive that the updater must never write: they are
+# the launcher itself or runtime state of the checkout. Such members are skipped, not
+# unpacked - the launcher keeps running its own code whatever a release contains.
+PROTECTED_TOP = ('launcher', 'versions', 'current', 'logs', '.git')
+
+# Exact paths that belong to the launcher rather than to the project. Only these are
+# skipped: a project may legitimately ship its own `config/` with code inside it
+# (ybed10 does), so the whole directory is not protected - only the launcher settings.
+PROTECTED_FILES = ('config/launcher.json',)
 
 
 class IsolationError(RuntimeError):
@@ -39,12 +45,31 @@ def _inside(child: Path, parent: Path) -> bool:
         return False
 
 
-class Layout:
-    """Filesystem layout of one configured project."""
+ROOT_ENV = 'LAUNCHER_PROJECT_ROOT'
 
-    def __init__(self, launcher_dir: Path | str | None = None) -> None:
+
+class Layout:
+    """Filesystem layout of one configured project.
+
+    Nothing here is absolute or tied to a machine: the project root is discovered every
+    time, so the same launcher copy works on the VM, on the host, on another drive and in
+    a folder with spaces or Cyrillic in its name. Discovery order:
+
+    1. an explicit project root (`--root`, `Layout(root)`);
+    2. the `LAUNCHER_PROJECT_ROOT` environment variable;
+    3. the parent of this `launcher/` directory (the normal per-project install).
+
+    A shared single copy of the launcher therefore drives any project by path, while an
+    installed copy needs no configuration at all to find itself.
+    """
+
+    def __init__(self, launcher_dir: Path | str | None = None,
+                 root: Path | str | None = None) -> None:
         self.launcher_dir = Path(launcher_dir).resolve() if launcher_dir else Path(__file__).resolve().parent
-        self.root = self.launcher_dir.parent
+        explicit = root if root is not None else os.environ.get(ROOT_ENV) or None
+        self.root = Path(explicit).resolve() if explicit else self.launcher_dir.parent
+        if not self.root.is_dir():
+            raise IsolationError(f'каталог проекта не найден: {self.root}')
 
         self.config_dir = self.root / 'config'
         self.config_file = self.config_dir / 'launcher.json'
@@ -98,7 +123,6 @@ class Layout:
         for protected in (self.launcher_dir, self.config_dir):
             if resolved == protected or _inside(resolved, protected):
                 raise IsolationError(f'отказано: путь внутри кода/конфига лаунчера: {resolved}')
-
         if resolved == self.current_dir or _inside(resolved, self.current_dir):
             if os.path.normcase(str(resolved)) != os.path.normcase(str(self.active_file.resolve())):
                 raise IsolationError(f'отказано: каталог current/ защищён (кроме ACTIVE): {resolved}')
