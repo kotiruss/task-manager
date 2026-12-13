@@ -23,7 +23,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from lpaths import Layout, PROTECTED_TOP, IsolationError
+from lpaths import Layout, PROTECTED_FILES, PROTECTED_TOP, IsolationError
 
 STATE_VERSION = 1
 
@@ -163,12 +163,15 @@ def _check_member(name: str) -> str:
     parts = [part for part in normalized.split('/') if part not in ('', '.')]
     if '..' in parts:
         raise ExtractError(f'выход за пределы каталога в архиве: {name}')
-    if parts and parts[0].lower() in PROTECTED_TOP:
-        raise ExtractError(
-            f'архив пытается записать {parts[0]}/ - это код лаунчера, конфиг или служебный '
-            f'каталог проекта; обновление отклонено ({name})'
-        )
     return '/'.join(parts)
+
+
+def _is_protected(relative: str) -> bool:
+    """Members that belong to the launcher or to the checkout, never to an update."""
+    first = relative.split('/', 1)[0].lower()
+    if first in PROTECTED_TOP:
+        return True
+    return relative.lower() in PROTECTED_FILES
 
 
 def extract(layout: Layout, archive_path: Path, version_id: str, log,
@@ -208,6 +211,21 @@ def extract(layout: Layout, archive_path: Path, version_id: str, log,
             files = [entry for entry in entries if not entry[2]]
             if not files:
                 raise ExtractError('в архиве нет файлов')
+            skipped = [entry for entry in entries if _is_protected(entry[1])]
+            entries = [entry for entry in entries if not _is_protected(entry[1])]
+            files = [entry for entry in entries if not entry[2]]
+            if not files:
+                raise ExtractError(
+                    'архив состоит только из файлов лаунчера и служебных каталогов - '
+                    'устанавливать нечего'
+                )
+            if skipped:
+                tops = sorted({entry[1].split('/', 1)[0] for entry in skipped})
+                joined = ', '.join(tops)
+                log.warn(
+                    f'пропущено {len(skipped)} служебных файлов ({joined}) - '
+                    'код лаунчера и состояние не перезаписываются'
+                )
             bad = archive.testzip()
             if bad:
                 raise ExtractError(f'повреждённый файл в архиве: {bad}')
@@ -256,12 +274,6 @@ def _strip_single_root(entries: list[tuple[zipfile.ZipInfo, str, bool]],
         inner = relative[len(prefix):]
         if not inner:
             continue
-        first = inner.split('/', 1)[0]
-        if first.lower() in PROTECTED_TOP:
-            raise ExtractError(
-                f'архив пытается записать {first}/ - это код лаунчера, конфиг или служебный '
-                f'каталог проекта; обновление отклонено ({relative})'
-            )
         stripped.append((info, inner, is_dir))
     return stripped
 

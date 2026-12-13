@@ -332,7 +332,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument('--no-color', action='store_true', help='без цвета')
     parser.add_argument('--no-clear', action='store_true', help='не очищать экран')
     parser.add_argument('--log-level', default='info', choices=['debug', 'info', 'warn', 'error'])
-    parser.add_argument('--root', default=None, help='каталог проекта (по умолчанию — родитель launcher/)')
+    parser.add_argument('--root', default=None,
+                        help='каталог проекта; по умолчанию берётся LAUNCHER_PROJECT_ROOT '
+                             'или родитель каталога launcher/')
     sub = parser.add_subparsers(dest='command')
 
     sub.add_parser('menu', help='интерактивное меню (по умолчанию)')
@@ -365,7 +367,11 @@ def main(argv: list[str] | None = None) -> int:
         os.environ['LAUNCHER_NO_CLEAR'] = '1'
     ui.use_color(False if args.no_color else ui.supports_color())
 
-    layout = lpaths.Layout(Path(args.root) / 'launcher') if args.root else lpaths.Layout()
+    try:
+        layout = lpaths.Layout(root=args.root) if args.root else lpaths.Layout()
+    except lpaths.IsolationError as exc:
+        print(ui.paint(f'каталог проекта: {exc}', 'red'))
+        return EXIT_CONFIG
     layout.ensure()
     log = Log(layout.log_file, color=ui.STATE['color'], level=args.log_level)
 
