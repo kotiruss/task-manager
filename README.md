@@ -1,77 +1,88 @@
 # Task Manager 📋
 
-Лёгкий, современный десктопный таск-менеджер с Kanban-доской, тегами, приоритетами, дедлайнами и удобным графическим интерфейсом. Написан на чистом Python с использованием `tkinter` — без сторонних зависимостей.
+A light, modern desktop task manager with a Kanban board, tags, priorities, deadlines and
+a clean GUI. Written in pure Python with `tkinter` — no third-party dependencies.
 
-«Программное обеспечение предоставляется "как есть" (AS IS), без каких-либо гарантий».
-
----
-
-## ✨ Основные возможности
-
-- **Kanban-доска:** 3 колонки статусов (*«К выполнению»*, *«В процессе»*, *«Готово»*).
-- **Drag & drop:** перенос задач между колонками перетаскиванием левой кнопкой мыши, удаление — перетаскиванием в корзину 🗑.
-- **Сортировка внутри колонки:** кнопки ▲/▼ на каждой карточке; порядок сохраняется в файл данных.
-- **Контекстное меню:** правый клик по задаче — «Редактировать», «Переместить в», «Удалить»; правый клик по пустому месту колонки — «Новая задача».
-- **Приоритеты:** цветовая индикация (*Высокий*, *Средний*, *Низкий*) и фильтр по приоритету.
-- **Система тегов:** создание, переименование, удаление и назначение цветных тегов; фильтрация по тегам одним кликом.
-- **Дедлайны и сроки:** указание даты выполнения, визуальное выделение просроченных задач.
-- **Поиск:** мгновенная фильтрация по ключевым словам в названии и описании (Ctrl+F).
-- **Горячие клавиши:** Ctrl+N — новая задача, Ctrl+F — поиск, Ctrl+S — сохранить диалог, Esc — закрыть окно.
-- **Синхронная прокрутка колонок:** колёсико листает все колонки одновременно, каждая со своей скоростью — все упираются в конец одновременно.
-- **Персистентность:** автоматическое сохранение в `tasks.json`, порядок карточек сохраняется.
-- **Логирование и безопасность:** логи в папке `logs/`, защита от запуска нескольких экземпляров (PID-контроль).
+"THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND".
 
 ---
 
-## 🆚 Преимущества перед Notion и Anytype
+## ✨ Features
 
-**Task Manager** — это осознанно минималистичный инструмент для личных задач. Он не претендует на роль замены полноценного комбайна, но в своей нише «быстрый личный таск-менеджер» выигрывает по ряду ключевых параметров:
+- **Kanban board:** 3 status columns (*To Do*, *In Progress*, *Done*).
+- **Drag & drop:** move tasks between columns with the left mouse button; delete by
+  dragging to the trash 🗑.
+- **Sorting inside a column:** ▲/▼ buttons on every card; the order is saved to the data
+  file.
+- **Context menu:** right-click a task — "Edit", "Move to", "Delete"; right-click empty
+  column space — "New task".
+- **Priorities:** colour indication (*High*, *Medium*, *Low*) and a priority filter.
+- **Tags:** create, rename, delete and assign coloured tags; filter by tag in one click.
+- **Deadlines:** due dates, with overdue tasks highlighted.
+- **Search:** instant filtering by keywords in title and description (Ctrl+F).
+- **Hotkeys:** Ctrl+N — new task, Ctrl+F — search, Ctrl+S — save dialog, Esc — close
+  window.
+- **Synchronised column scrolling:** the wheel scrolls all columns at once, each at its
+  own speed — all reach the end together.
+- **Persistence:** automatic save to `tasks.json`, card order is kept.
+- **Logging and safety:** logs in `logs/`, protection against multiple instances (PID
+  check).
 
-| Критерий | Task Manager | Notion | Anytype |
+---
+
+## 🆚 Compared with Notion and Anytype
+
+**Task Manager** is a deliberately minimal tool for personal tasks. It does not try to
+replace a full suite, but in its niche "fast personal task manager" it wins on several key
+points:
+
+| Criterion | Task Manager | Notion | Anytype |
 |---|---|---|---|
-| **Данные** | Один локальный файл `tasks.json` — всегда у тебя, в открытом JSON-формате | Облако Notion (доступ без интернета — только через кэш/плагины) | Локально, но с синхронизацией и шифрованием |
-| **Аккаунт** | Не нужен — запустил и работаешь | Обязателен, данные привязаны к аккаунту | Обязателен аккаунт для синхронизации |
-| **Подписка** | Бесплатно навсегда, MIT-лицензия | Платные тарифы за расширенные возможности | Free-тариф ограничен, платные функции |
-| **Запуск** | `python task_manager.py` — и готово | Тяжёлое веб-приложение (браузер/Electron) | Отдельное приложение с установкой |
-| **Ресурсы** | Потребляет килобайты RAM, открывается мгновенно | Может «съедать» сотни МБ и грузиться секунды | Заметно тяжелее, чем обычный десктоп |
-| **Приватность** | Данные физически не покидают твой компьютер | Анализ и хранение на серверах Notion | E2E-шифрование, но через инфраструктуру сервиса |
-| **Сложность** | 3 колонки, теги, приоритеты, сроки — всё на виду | Бесконечная кастомизация, в которой легко утонуть | Многоуровневая структура с обучающей кривой |
-| **Переносимость** | Скопировал `tasks.json` — перенёс все данные на любой ПК | Экспорт/импорт через отдельные форматы | Экспорт и миграция нетривиальны |
+| **Data** | One local `tasks.json` file — always yours, open JSON | Notion cloud (offline only via cache/plugins) | Local, but with sync and encryption |
+| **Account** | Not needed — start and work | Required, data bound to the account | Account required for sync |
+| **Subscription** | Free forever, MIT license | Paid plans for extended features | Limited free plan, paid features |
+| **Launch** | `python task_manager.py` — done | Heavy web app (browser/Electron) | Separate app with installation |
+| **Resources** | Kilobytes of RAM, opens instantly | Can eat hundreds of MB and take seconds | Noticeably heavier than a normal desktop app |
+| **Privacy** | Data never leaves your computer | Analysis and storage on Notion servers | E2E encryption, but through the service infrastructure |
+| **Complexity** | 3 columns, tags, priorities, dates — all in sight | Endless customisation easy to drown in | Multi-level structure with a learning curve |
+| **Portability** | Copy `tasks.json` — all data moves to any PC | Export/import via separate formats | Export and migration are non-trivial |
 
-**Кому подойдёт Task Manager:**
-- кому нужен мгновенный доступ к списку задач без ожидания загрузки;
-- кто не хочет зависеть от аккаунтов, облаков и подписок;
-- кому важна полная приватность и контроль над своими данными;
-- кому хватает Kanban-доски, тегов и дедлайнов без сотен лишних настроек;
-- разработчикам и энтузиастам, которые хотят открытый, читаемый и расширяемый код.
-- кому важны мегабайты свободной оперативной памяти.
+**Task Manager is for you if:**
+- you need instant access to the task list without waiting for a load;
+- you do not want to depend on accounts, clouds and subscriptions;
+- full privacy and control over your data matter;
+- a Kanban board, tags and deadlines are enough, without hundreds of extra settings;
+- you are a developer or enthusiast who wants open, readable, extensible code;
+- free megabytes of RAM matter.
 
-**Когда лучше выбрать Notion или Anytype:** если нужны командная работа, совместное редактирование, сложные базы данных, мобильные приложения и синхронизация между устройствами.
-
----
-
-## 🛠 Требования
-
-- **Python** версии **3.8** или выше.
-- Дополнительные библиотеки устанавливать **не нужно** — используется исключительно стандартная библиотека (включая встроенный `tkinter`).
-- Полноценная поддержка **Windows** (PID-контроль через `tasklist`/`taskkill`); на Linux/macOS приложение также работает, но без PID-проверки.
+**Choose Notion or Anytype instead** if you need teamwork, co-editing, complex databases,
+mobile apps and cross-device sync.
 
 ---
 
-## 🚀 Установка и запуск
+## 🛠 Requirements
 
-**Простая:**
-1) Нажать [сюда](https://github.com/IvanChaev/task-manager/archive/refs/tags/v1.4.1.zip)
-2) Распаковать архив в удобное место
-3) Запустить start.bat
+- **Python** **3.8** or newer.
+- No extra libraries — standard library only (including built-in `tkinter`).
+- Full **Windows** support (PID check via `tasklist`/`taskkill`); on Linux/macOS the app
+  also runs, but without the PID check.
 
-**Сложная:**
+---
+
+## 🚀 Install and run
+
+**Simple:**
+1) Click [here](https://github.com/IvanChaev/task-manager/archive/refs/tags/v1.4.1.zip)
+2) Unpack the archive anywhere
+3) Run start.bat
+
+**Manual:**
 ```bash
 git clone https://github.com/IvanChaev/task-manager.git
 cd task-manager
 ```
 
-- **Windows:** дважды кликните по `start.bat` или выполните:
+- **Windows:** double-click `start.bat` or run:
   ```bash
   python task_manager.py
   ```
@@ -80,55 +91,57 @@ cd task-manager
   python3 task_manager.py
   ```
 
-При первом запуске рядом со скриптом будет файл `tasks.json` — в нём хранятся все задачи, а так же интерактивный гайд по использованию программы.
+On first launch a `tasks.json` file appears next to the script — it stores all tasks and
+an interactive usage guide.
 
 ---
 
-## 🖱 Управление
+## 🖱 Controls
 
-| Действие | Как выполнить |
+| Action | How |
 |---|---|
-| Создать задачу | Кнопка «+ Новая задача», Ctrl+N или правый клик по пустому месту колонки |
-| Сменить статус | Перетащить карточку в другую колонку или меню правой кнопки → «Переместить в» |
-| Сортировать внутри колонки | Кнопки ▲ / ▼ на карточке |
-| Удалить задачу | Перетащить на корзину 🗑 или меню правой кнопки → «Удалить» |
-| Редактировать | Меню правой кнопки → «Редактировать» |
-| Найти задачу | Строка поиска (Ctrl+F) |
-| Фильтровать по тегам | Клик по тегу на верхней панели |
-| Управлять тегами | Кнопка 🏷 на верхней панели |
+| Create a task | "+ New task" button, Ctrl+N or right-click empty column space |
+| Change status | Drag the card to another column or right-click menu -> "Move to" |
+| Sort inside a column | ▲ / ▼ buttons on the card |
+| Delete a task | Drag to the trash 🗑 or right-click menu -> "Delete" |
+| Edit | Right-click menu -> "Edit" |
+| Find a task | Search bar (Ctrl+F) |
+| Filter by tag | Click a tag on the top bar |
+| Manage tags | 🏷 button on the top bar |
 
 ---
 
-## Интерактивный гайд внутри
+## Interactive guide inside
 
-<img width="1920" height="1041" alt="1 Скриншот 17 20 2026 08 06" src="https://github.com/user-attachments/assets/41c343e2-3b2e-4040-bc53-59bde0855d37" />
+<img width="1920" height="1041" alt="1 Screenshot 17 20 2026 08 06" src="https://github.com/user-attachments/assets/41c343e2-3b2e-4040-bc53-59bde0855d37" />
 
 
-## 📂 Структура проекта
+## 📂 Project structure
 
 ```text
 Task Manager/
-├── tm/                     # Исходный код пакета
+├── tm/                     # Package source
 │   ├── __init__.py
-│   ├── app.py              # Главное окно и логика TaskManager
-│   ├── config.py           # Константы, палитра цветов и настройки
-│   ├── dialog.py           # Диалоговые окна (задачи, теги)
-│   ├── logger.py           # Настройка логирования
-│   ├── store.py            # Управление хранилищем данных (TaskStore)
-│   ├── utils.py            # Вспомогательные функции (даты, цвета тегов, хоткеи)
-│   └── widgets.py          # Кастомные виджеты (карточки, колонки, корзина)
-├── logs/                   # Логи работы приложения (создаётся при запуске)
-├── task_manager.py         # Точка входа в приложение (с проверкой PID)
-├── start.bat               # Скрипт быстрого запуска для Windows
-├── requirements.txt        # Зависимости (стандартная библиотека, ничего не нужно)
-├── LICENSE                 # Лицензия MIT
-└── README.md               # Документация проекта
+│   ├── app.py              # Main window and TaskManager logic
+│   ├── config.py           # Constants, colour palette and settings
+│   ├── dialog.py           # Dialogs (tasks, tags)
+│   ├── logger.py           # Logging setup
+│   ├── store.py            # Data storage (TaskStore)
+│   ├── utils.py            # Helpers (dates, tag colours, hotkeys)
+│   └── widgets.py          # Custom widgets (cards, columns, trash)
+├── logs/                   # App logs (created on launch)
+├── task_manager.py         # Entry point (with PID check)
+├── start.bat               # Quick start script for Windows
+├── requirements.txt        # Dependencies (standard library, nothing needed)
+├── LICENSE                 # MIT license
+└── README.md               # Project documentation
 ```
 
-`tasks.json` не входит в репозиторий — он создаётся автоматически при первом запуске.
+`tasks.json` is not in the repository — it is created automatically on first launch.
 
 ---
 
-## 📜 Лицензия
+## 📜 License
 
-Распространяется под лицензией [MIT](LICENSE). Вы можете свободно использовать, модифицировать и распространять данный софт.
+Distributed under the [MIT](LICENSE) license. You may freely use, modify and distribute
+this software.
