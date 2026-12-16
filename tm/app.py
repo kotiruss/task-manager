@@ -609,7 +609,10 @@ class TaskManager:
 
     def restart_app(self):
         logger.info("Перезапуск приложения (новая сессия)")
-        self.store.save()
+        # Every change is saved immediately. Do not write the in-memory copy
+        # here: the user may have replaced tasks.json on disk meanwhile, and
+        # the new process must load the current file as it is.
+        self.store.reload_if_changed()
         
         try:
             if os.path.exists(PID_FILE):
